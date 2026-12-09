@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ChevronRightIcon, UsersIcon } from 'lucide-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 
@@ -10,12 +11,13 @@ export function EventTabs({ eventId }: { eventId: string }) {
   const pathname = usePathname();
   const base = `/dashboard/events/${eventId}`;
 
-  const tabs = [
-    { label: '1 Details', href: `${base}/edit`, active: pathname === `${base}/edit` },
-    { label: '2 Tickets', href: `${base}/tickets`, active: pathname === `${base}/tickets` },
-    { label: '3 Page', href: `${base}/landing`, active: pathname === `${base}/landing` },
-    { label: '4 Form', href: `${base}/form`, active: pathname === `${base}/form` },
+  const steps = [
+    { step: '1', label: 'Details', href: `${base}/edit`, active: pathname === `${base}/edit` },
+    { step: '2', label: 'Tickets', href: `${base}/tickets`, active: pathname === `${base}/tickets` },
+    { step: '3', label: 'Page', href: `${base}/landing`, active: pathname === `${base}/landing` },
+    { step: '4', label: 'Form', href: `${base}/form`, active: pathname === `${base}/form` },
     {
+      step: null,
       label: 'Participants',
       href: base,
       active: pathname === base || pathname.startsWith(`${base}/participants`),
@@ -23,21 +25,45 @@ export function EventTabs({ eventId }: { eventId: string }) {
   ];
 
   return (
-    <nav aria-label="Event steps" className="flex flex-wrap gap-1 border-b">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.href}
-          href={tab.href}
-          className={cn(
-            'border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-            tab.active
-              ? 'border-primary text-foreground'
-              : 'border-transparent text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav
+      aria-label="Event steps"
+      className="rounded-xl border bg-background p-2 shadow-xs"
+    >
+      <ol className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {steps.map((item, idx) => (
+          <Fragment key={item.href}>
+            {idx > 0 && (
+              <li aria-hidden="true" className="hidden text-muted-foreground/60 sm:block">
+                <ChevronRightIcon className="size-4" />
+              </li>
+            )}
+            <li className="shrink-0">
+              <Link
+                href={item.href}
+                aria-current={item.active ? 'step' : undefined}
+                className={cn(
+                  'flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+                  item.active
+                    ? 'bg-primary/10 font-semibold text-foreground ring-1 ring-primary/25'
+                    : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                    item.active
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border bg-muted/40 text-muted-foreground',
+                  )}
+                >
+                  {item.step ?? <UsersIcon className="size-3.5" />}
+                </span>
+                <span className="truncate">{item.label}</span>
+              </Link>
+            </li>
+          </Fragment>
+        ))}
+      </ol>
     </nav>
   );
 }
