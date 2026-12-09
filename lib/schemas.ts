@@ -144,6 +144,21 @@ export const formSchema = z
 
 export type FormField = z.infer<typeof formFieldSchema>;
 
+export const eventStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'CLOSED', 'CANCELLED']);
+
+export const registrationSchema = z.object({
+  ticketCategoryId: z.string().trim().min(1, 'Please select a ticket category'),
+  fullName: z.string().trim().min(1, 'Full name is required').max(120, 'Full name is too long'),
+  email: emailSchema,
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9][0-9]{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+  answers: z
+    .record(z.string(), z.union([z.string(), z.array(z.string())]))
+    .default({}),
+});
+
 export const ticketsSchema = z
   .object({
     capacity: z.coerce

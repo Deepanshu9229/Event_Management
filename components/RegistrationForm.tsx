@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { register } from '@/actions/register';
 import type { FormField } from '@/lib/schemas';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,6 +17,7 @@ export type TicketOption = {
 };
 
 export function RegistrationForm({
+  slug,
   fields,
   tickets,
   preview = false,
@@ -26,11 +28,42 @@ export function RegistrationForm({
   preview?: boolean;
 }) {
   const [error, setError] = useState('');
+  const [isPending, startTransition] = useTransition();
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (preview) return;
+
+    const formData = new FormData(e.currentTarget);
+    const answers: Record<string, string | string[]> = {};
+
+    for (const field of fields) {
+      const key = `field:${field.id}`;
+      if (field.type === 'checkbox') {
+        const picked = formData.getAll(key).map(String);
+        if (field.required && picked.length === 0) {
+          setError(`${field.label} is required`);
+          return;
+        }
+        answers[field.label] = picked;
+      } else {
+        answers[field.label] = String(formData.get(key) ?? '');
+      }
+    }
+
+    const payload = {
+      ticketCategoryId: String(formData.get('ticketCategoryId') ?? ''),
+      fullName: String(formData.get('fullName') ?? ''),
+      email: String(formData.get('email') ?? ''),
+      phone: String(formData.get('phone') ?? ''),
+      answers,
+    };
+
     setError('');
+    startTransition(async () => {
+      const res = await register(slug, payload);
+      setError(res?.error ?? '');
+    });
   }
 
   const hasAvailableTicket = tickets.some((t) => t.quantity - t.soldCount > 0);
@@ -246,9 +279,13 @@ export function RegistrationForm({
           <Button
             type="submit"
             className="w-full"
-            disabled={preview || !hasAvailableTicket}
+            disabled={preview || isPending || !hasAvailableTicket}
           >
-            {preview ? 'Register (preview disabled)' : 'Complete registration'}
+            {preview
+              ? 'Register (preview disabled)'
+              : isPending
+                ? 'Submitting registration...'
+                : 'Complete registration'}
           </Button>
         </form>
       </CardContent>

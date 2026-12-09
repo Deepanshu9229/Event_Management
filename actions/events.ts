@@ -5,7 +5,14 @@ import { redirect } from 'next/navigation';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { getOwnedEvent, requireOrg } from '@/lib/auth';
-import { defaultPage, eventSchema, formSchema, pageSchema, ticketsSchema } from '@/lib/schemas';
+import {
+  defaultPage,
+  eventSchema,
+  eventStatusSchema,
+  formSchema,
+  pageSchema,
+  ticketsSchema,
+} from '@/lib/schemas';
 
 class TicketValidationError extends Error {}
 
@@ -203,4 +210,52 @@ export async function saveForm(eventId: string, data: unknown) {
   revalidatePath(`/event/${event.slug}`);
 
   return { error: null };
+}
+
+export async function setStatus(eventId: string, status: unknown) {
+  const event = await getOwnedEvent(eventId);
+  const parsed = eventStatusSchema.safeParse(status);
+  if (!parsed.success) return { error: 'Invalid status' };
+
+  const nextStatus = parsed.data;
+  if (nextStatus === event.status) return { error: null };
+
+  if (nextStatus === 'PUBLISHED') {
+    if (event.status !== 'DRAFT' && event.status !== 'CLOSED') {
+      return { error: 'Only draft or closed events can be published' };
+    }
+    const ticketCount = await prisma.ticketCategory.count({
+      where: { eventId: event.id },
+    });
+    if (ticketCount === 0) {
+      return { error: 'Add at least one ticket category before publishing' };
+    }
+  } else if (nextStatus === 'CLOSED' && event.status !== 'PUBLISHED') {
+    return { error: 'Only published events can be closed' };
+  }
+
+  await prisma.event.update({
+    where: { id: event.id },
+    data: { status: nextStatus },
+  });
+
+  revalidatePath(`/dashboard/events/${event.id}`, 'layout');
+  revalidatePath('/dashboard');
+  revalidatePath(`/event/${event.slug}`);
+
+  return { error: null };
+}
+
+export async function deleteEvent(eventId: string) {
+  const event = await getOwnedEvent(eventId);
+
+  // Clear registrations first because Registration.ticketCategoryId has onDelete: NoAction
+  await prisma.$transaction([
+    prisma.registration.deleteMany({ where: { eventId: event.id } }),
+    prisma.event.delete({ where: { id: event.id } }),
+  ]);
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/event/${event.slug}`);
+  redirect('/dashboard');
 }

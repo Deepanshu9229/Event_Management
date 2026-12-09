@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { EventStatus } from '@prisma/client';
 import { getOwnedEvent } from '@/lib/auth';
+import { EventActions } from '@/components/EventActions';
 import { CopyPublicLink, EventTabs } from '@/components/EventTabs';
 import { Badge } from '@/components/ui/badge';
 
@@ -34,6 +35,7 @@ export default async function EventLayout({
           </div>
           <CopyPublicLink slug={event.slug} />
         </div>
+        <EventActions eventId={event.id} status={event.status} />
       </div>
 
       <EventTabs eventId={event.id} />
