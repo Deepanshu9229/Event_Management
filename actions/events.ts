@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { getOwnedEvent, requireOrg } from '@/lib/auth';
-import { defaultPage, eventSchema } from '@/lib/schemas';
+import { defaultPage, eventSchema, ticketsSchema } from '@/lib/schemas';
+
+class TicketValidationError extends Error {}
 
 export async function createEvent(data: unknown) {
   const org = await requireOrg();
@@ -73,4 +75,100 @@ export async function updateEvent(eventId: string, data: unknown) {
   }
 
   return { error: null };
+}
+
+export async function saveTickets(eventId: string, data: unknown) {
+  const event = await getOwnedEvent(eventId);
+  const parsed = ticketsSchema.safeParse(data);
+  if (!parsed.success) return { error: parsed.error.issues[0].message, categories: null };
+
+  const { capacity, registrationStartsAt, registrationEndsAt, categories } = parsed.data;
+
+  try {
+    const savedCategories = await prisma.$transaction(async (tx) => {
+      const currentEvent = await tx.event.findUniqueOrThrow({
+        where: { id: event.id },
+        select: { registeredCount: true },
+      });
+
+      if (capacity < currentEvent.registeredCount) {
+        throw new TicketValidationError(
+          `Capacity cannot be less than current registrations (${currentEvent.registeredCount})`,
+        );
+      }
+
+      const existing = await tx.ticketCategory.findMany({
+        where: { eventId: event.id },
+      });
+      const existingById = new Map(existing.map((c) => [c.id, c]));
+      const incomingIds = new Set(categories.map((c) => c.id).filter((id): id is string => Boolean(id)));
+
+      const toDelete = existing.filter((c) => !incomingIds.has(c.id));
+      for (const row of toDelete) {
+        if (row.soldCount > 0) {
+          throw new TicketValidationError(
+            `Cannot delete "${row.name}" because ${row.soldCount} ticket(s) have been sold`,
+          );
+        }
+      }
+
+      for (const row of categories) {
+        if (!row.id) continue;
+        const match = existingById.get(row.id);
+        if (!match) throw new TicketValidationError('Ticket category not found');
+        if (row.quantity < match.soldCount) {
+          throw new TicketValidationError(
+            `Cannot set "${row.name}" quantity below sold count (${match.soldCount})`,
+          );
+        }
+      }
+
+      if (toDelete.length > 0) {
+        await tx.ticketCategory.deleteMany({
+          where: { id: { in: toDelete.map((c) => c.id) } },
+        });
+      }
+
+      await tx.event.update({
+        where: { id: event.id },
+        data: { capacity, registrationStartsAt, registrationEndsAt },
+      });
+
+      const updated: Array<{ id: string; name: string; quantity: number; soldCount: number }> = [];
+      for (const row of categories) {
+        if (row.id) {
+          const item = await tx.ticketCategory.update({
+            where: { id: row.id },
+            data: { name: row.name, quantity: row.quantity },
+            select: { id: true, name: true, quantity: true, soldCount: true },
+          });
+          updated.push(item);
+        } else {
+          const item = await tx.ticketCategory.create({
+            data: { eventId: event.id, name: row.name, quantity: row.quantity },
+            select: { id: true, name: true, quantity: true, soldCount: true },
+          });
+          updated.push(item);
+        }
+      }
+
+      return updated;
+    });
+
+    revalidatePath(`/dashboard/events/${event.id}`, 'layout');
+    revalidatePath(`/dashboard/events/${event.id}/tickets`);
+    revalidatePath(`/dashboard/events/${event.id}`);
+    revalidatePath('/dashboard');
+    revalidatePath(`/event/${event.slug}`);
+
+    return { error: null, categories: savedCategories };
+  } catch (err) {
+    if (err instanceof TicketValidationError) {
+      return { error: err.message, categories: null };
+    }
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return { error: 'Ticket category names must be unique', categories: null };
+    }
+    throw err;
+  }
 }

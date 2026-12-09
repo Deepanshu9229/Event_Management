@@ -108,6 +108,42 @@ export const pageSchema = z.object({
 
 export type PageData = z.infer<typeof pageSchema>;
 
+export const ticketsSchema = z
+  .object({
+    capacity: z.coerce
+      .number()
+      .int('Event capacity must be a whole number')
+      .min(1, 'Event capacity must be at least 1'),
+    registrationStartsAt: z.coerce.date({ message: 'Valid registration start time is required' }),
+    registrationEndsAt: z.coerce.date({ message: 'Valid registration end time is required' }),
+    categories: z.array(
+      z.object({
+        id: z.string().optional(),
+        name: z
+          .string()
+          .trim()
+          .min(1, 'Ticket category name is required')
+          .max(80, 'Ticket category name is too long'),
+        quantity: z.coerce
+          .number()
+          .int('Ticket quantity must be a whole number')
+          .min(1, 'Ticket quantity must be at least 1'),
+      }),
+    ),
+  })
+  .refine((d) => d.registrationEndsAt > d.registrationStartsAt, {
+    message: 'Registration end time must be after start time',
+    path: ['registrationEndsAt'],
+  })
+  .refine(
+    (d) =>
+      new Set(d.categories.map((c) => c.name.toLowerCase())).size === d.categories.length,
+    {
+      message: 'Ticket category names must be unique',
+      path: ['categories'],
+    },
+  );
+
 export function defaultPage(event: { name: string; description: string }): PageData {
   return {
     template: 'classic',

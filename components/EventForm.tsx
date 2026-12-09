@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { createEvent, updateEvent } from '@/actions/events';
 import { EVENT_CATEGORIES } from '@/lib/schemas';
+import { toIstDatetimeLocal } from '@/lib/utils';
 import { ImageUpload } from '@/components/ImageUpload';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,25 +44,6 @@ function slugify(value: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-}
-
-// Format UTC ISO string into YYYY-MM-DDTHH:mm in IST so SSR and client match cleanly
-function toIstDatetimeLocal(iso: string) {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).formatToParts(d);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
-  const hour = get('hour') === '24' ? '00' : get('hour');
-  return `${get('year')}-${get('month')}-${get('day')}T${hour}:${get('minute')}`;
 }
 
 export function EventForm({ mode, eventId, initial }: EventFormProps) {
