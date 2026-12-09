@@ -108,6 +108,42 @@ export const pageSchema = z.object({
 
 export type PageData = z.infer<typeof pageSchema>;
 
+export const FORM_FIELD_TYPES = [
+  'text',
+  'textarea',
+  'email',
+  'phone',
+  'number',
+  'select',
+  'radio',
+  'checkbox',
+  'date',
+] as const;
+
+const CHOICE_TYPES = new Set<string>(['select', 'radio', 'checkbox']);
+
+export const formFieldSchema = z
+  .object({
+    id: z.string().min(1),
+    label: z.string().trim().min(1, 'Field label is required').max(120, 'Label is too long'),
+    type: z.enum(FORM_FIELD_TYPES),
+    required: z.boolean(),
+    options: z.array(z.string().trim().min(1, 'Options cannot be empty')),
+  })
+  .refine((f) => !CHOICE_TYPES.has(f.type) || f.options.length > 0, {
+    message: 'Select, radio, and checkbox fields must have at least one option',
+    path: ['options'],
+  });
+
+export const formSchema = z
+  .array(formFieldSchema)
+  .refine(
+    (fields) => new Set(fields.map((f) => f.label.toLowerCase())).size === fields.length,
+    'Field labels must be unique',
+  );
+
+export type FormField = z.infer<typeof formFieldSchema>;
+
 export const ticketsSchema = z
   .object({
     capacity: z.coerce

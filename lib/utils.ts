@@ -28,3 +28,11 @@ export function formatIstDateTime(value: Date | string) {
     timeStyle: 'short',
   }).format(d);
 }
+
+export function moveItem<T>(list: T[], from: number, to: number) {
+  if (to < 0 || to >= list.length) return list;
+  const copy = [...list];
+  const [moved] = copy.splice(from, 1);
+  copy.splice(to, 0, moved);
+  return copy;
+}

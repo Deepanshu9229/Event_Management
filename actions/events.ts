@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { getOwnedEvent, requireOrg } from '@/lib/auth';
-import { defaultPage, eventSchema, pageSchema, ticketsSchema } from '@/lib/schemas';
+import { defaultPage, eventSchema, formSchema, pageSchema, ticketsSchema } from '@/lib/schemas';
 
 class TicketValidationError extends Error {}
 
@@ -184,6 +184,22 @@ export async function savePage(eventId: string, data: unknown) {
   });
 
   revalidatePath(`/dashboard/events/${event.id}/landing`);
+  revalidatePath(`/event/${event.slug}`);
+
+  return { error: null };
+}
+
+export async function saveForm(eventId: string, data: unknown) {
+  const event = await getOwnedEvent(eventId);
+  const parsed = formSchema.safeParse(data);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  await prisma.event.update({
+    where: { id: event.id },
+    data: { form: parsed.data },
+  });
+
+  revalidatePath(`/dashboard/events/${event.id}/form`);
   revalidatePath(`/event/${event.slug}`);
 
   return { error: null };

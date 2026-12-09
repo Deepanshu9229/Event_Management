@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { savePage } from '@/actions/events';
 import type { PageData } from '@/lib/schemas';
+import { moveItem } from '@/lib/utils';
 import { ImageUpload } from '@/components/ImageUpload';
 import { LandingPage, type LandingEventProps } from '@/components/LandingPage';
 import { Badge } from '@/components/ui/badge';
@@ -34,14 +35,6 @@ const SECTION_LABELS: Record<SectionType, string> = {
 };
 
 const ITEM_SECTIONS = new Set<SectionType>(['schedule', 'speakers', 'sponsors', 'faqs']);
-
-function moveItem<T>(list: T[], from: number, to: number) {
-  if (to < 0 || to >= list.length) return list;
-  const copy = [...list];
-  const [moved] = copy.splice(from, 1);
-  copy.splice(to, 0, moved);
-  return copy;
-}
 
 export function PageBuilder({
   event,
