@@ -25,6 +25,9 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <Card className="w-full max-w-md">
         <CardHeader>
+          <Link href="/" className="text-xs text-muted-foreground hover:text-foreground">
+            ← Back to home
+          </Link>
           <CardTitle className="text-xl">Organization Log in</CardTitle>
           <CardDescription>Sign in to manage your events and registrations.</CardDescription>
         </CardHeader>

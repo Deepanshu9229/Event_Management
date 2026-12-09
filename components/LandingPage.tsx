@@ -90,7 +90,7 @@ export function LandingPage({
               )}
               <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-white/85 sm:text-sm">
                 <span>{dateLabel}</span>
-                <span>{event.location}</span>
+                <span className="break-words">{event.location}</span>
               </div>
               {highlights.length > 0 && (
                 <div className="mt-5 flex flex-wrap justify-center gap-2">

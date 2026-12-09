@@ -1,16 +1,9 @@
 import Link from 'next/link';
-import { EventStatus } from '@prisma/client';
 import { getOwnedEvent } from '@/lib/auth';
+import { statusVariant } from '@/lib/utils';
 import { EventActions } from '@/components/EventActions';
 import { CopyPublicLink, EventTabs } from '@/components/EventTabs';
 import { Badge } from '@/components/ui/badge';
-
-function statusVariant(status: EventStatus) {
-  if (status === 'PUBLISHED') return 'default';
-  if (status === 'CANCELLED') return 'destructive';
-  if (status === 'CLOSED') return 'secondary';
-  return 'outline';
-}
 
 export default async function EventLayout({
   children,

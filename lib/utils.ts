@@ -1,4 +1,13 @@
+import type { EventStatus } from '@prisma/client';
+
 export { cn } from 'cn';
+
+export function statusVariant(status: EventStatus) {
+  if (status === 'PUBLISHED') return 'default';
+  if (status === 'CANCELLED') return 'destructive';
+  if (status === 'CLOSED') return 'secondary';
+  return 'outline';
+}
 
 // Format UTC ISO string into YYYY-MM-DDTHH:mm in IST so SSR and client match cleanly
 export function toIstDatetimeLocal(iso: string) {

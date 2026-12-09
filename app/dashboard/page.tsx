@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { EventStatus } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { requireOrg } from '@/lib/auth';
-import { formatIstDateTime } from '@/lib/utils';
+import { formatIstDateTime, statusVariant } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,13 +17,6 @@ type DashboardEvent = {
   registeredCount: number;
   capacity: number;
 };
-
-function statusVariant(status: EventStatus) {
-  if (status === 'PUBLISHED') return 'default';
-  if (status === 'CANCELLED') return 'destructive';
-  if (status === 'CLOSED') return 'secondary';
-  return 'outline';
-}
 
 function EventList({
   events,

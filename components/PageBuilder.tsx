@@ -264,14 +264,14 @@ export function PageBuilder({
         </Card>
 
         <Card>
-          <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+          <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0">
             <CardTitle>Sections</CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Select
                 value={newSectionType}
                 onValueChange={(v) => setNewSectionType((v ?? 'schedule') as SectionType)}
               >
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-36 sm:w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
