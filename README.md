@@ -2,6 +2,8 @@
 
 Full-stack web application where organizations sign up, create events, build custom public landing pages without code, configure dynamic registration forms and ticket categories, publish shareable registration links, and manage participants from a dashboard.
 
+- **Demo Video:** [Watch walkthrough (demo.mp4)](./demo.mp4)
+
 ---
 
 ## Tech Stack & Rationale
