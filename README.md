@@ -9,7 +9,7 @@ Full-stack web application where organizations sign up, create events, build cus
 ## How It Works
 
 1. **Create Organization Profile:** An organizer signs up and creates their organization profile.
-2. **Create Multiple Events & Get Public Links:** Under that organization, the organizer can create multiple events—customizing each landing page, registration form, and ticket categories—and get a unique shareable link (`/event/<slug>`) for each event.
+2. **Create Multiple Events & Get Public Links:** Under that organization, the organizer can create multiple events customizing each landing page, registration form, and ticket categories and get a unique shareable link (`/event/<slug>`) for each event.
 3. **Register & Get Tickets:** Any visitor can open an event's link without logging in, pick an available free ticket, complete registration, and receive a confirmation page (with a downloadable QR ticket) and email.
 
 ---
