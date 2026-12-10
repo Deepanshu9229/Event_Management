@@ -2,7 +2,15 @@
 
 Full-stack web application where organizations sign up, create events, build custom public landing pages without code, configure dynamic registration forms and ticket categories, publish shareable registration links, and manage participants from a dashboard.
 
-- **Demo Video:** [Watch walkthrough (demo.mp4)](./demo.mp4)
+- **Demo Video:** [Watch walkthrough (Google Drive)](https://drive.google.com/file/d/15uleqlrMs9dLUnEaa9Cx-TmEVQxvKaJb/view?usp=sharing)
+
+---
+
+## How It Works
+
+1. **Create Organization Profile:** An organizer signs up and creates their organization profile.
+2. **Create Multiple Events & Get Public Links:** Under that organization, the organizer can create multiple events—customizing each landing page, registration form, and ticket categories—and get a unique shareable link (`/event/<slug>`) for each event.
+3. **Register & Get Tickets:** Any visitor can open an event's link without logging in, pick an available free ticket, complete registration, and receive a confirmation page (with a downloadable QR ticket) and email.
 
 ---
 
@@ -166,12 +174,6 @@ Create/use this organization account on `/signup` (or log in on `/login` once cr
 - **Public Registration & Confirmation:** `DRAFT` events return 404; displays remaining capacity/tickets, closed/sold-out/cancelled states, client + server validation, atomic seat reservation transaction, duplicate email protection, confirmation page (`/event/<slug>/done/[regId]`) with a **downloadable QR code ticket**, and Gmail SMTP confirmation email.
 - **Event Management Dashboard:** Live seat/category counters, GET search (`q`) + ticket + date-range filters, participant detail page showing all custom responses, and CSV export protected against formula injection (`'`).
 - **UI/UX:** Responsive layouts (mobile, tablet, desktop), `isPending` submit states, empty states, `loading.tsx` skeletons, and `app/error.tsx` boundary.
-
-### Skipped (Bonus Items)
-- Platform Admin Panel (Module 10)
-- Registrations-over-time chart
-- File-upload form field, multiple gallery images, promotional video link
-- Automated test suite
 
 ---
 
