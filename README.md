@@ -2,6 +2,7 @@
 
 Full-stack web application where organizations sign up, create events, build custom public landing pages without code, configure dynamic registration forms and ticket categories, publish shareable registration links, and manage participants from a dashboard.
 
+- **Live Website:** [https://live-event-craft.vercel.app/](https://live-event-craft.vercel.app/)
 - **Demo Video:** [Watch walkthrough (Google Drive)](https://drive.google.com/file/d/15uleqlrMs9dLUnEaa9Cx-TmEVQxvKaJb/view?usp=sharing)
 
 ---
