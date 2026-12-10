@@ -158,32 +158,25 @@ Create/use this organization account on `/signup` (or log in on `/login` once cr
 - **Organization Dashboard:** Single `Promise.all` fetch for total events, active events, total registrations, upcoming/past events, and latest 5 registrations with quick event creation.
 - **Event Creation & Editing:** Auto-generated editable slug, category selection, online/offline toggle, IST/UTC handling, banner/logo uploads, and step tabs (`1 Details · 2 Tickets · 3 Page · 4 Form · Participants`).
 - **Ticket Categories & Capacity:** Event capacity, registration open/close window, add/edit/remove ticket categories in one transaction with safeguards against deleting sold categories or reducing counts below sold/registered totals.
-- **Landing Page Builder (Core):** Classic and Modern templates, primary/background color pickers, sans/serif font selection via CSS variables, highlights, 7 section types (`about`, `schedule`, `speakers`, `sponsors`, `venue`, `faqs`, `contact`), Up/Down/Remove reordering, type-specific item editors, Google Maps link for offline venues, and live side-by-side preview.
+- **Landing Page Builder (Core):** Classic and Modern templates, primary/background color pickers, sans/serif font selection via CSS variables, highlights, 7 section types (`about`, `schedule`, `speakers`, `sponsors`, `venue`, `faqs`, `contact`), native HTML5 drag-and-drop + Up/Down/Remove reordering, type-specific item editors, Google Maps link for offline venues, and live side-by-side preview.
 - **Dynamic Registration Form Builder:** Locked core fields (`Full name`, `Email`, `Phone`), 9 custom field types (`text`, `textarea`, `email`, `phone`, `number`, `select`, `radio`, `checkbox`, `date`), required toggle, custom choice options, Up/Down/Remove reordering, and live preview.
 - **Publishing & Public Link:** Publish (requires ≥ 1 ticket category), Unpublish, Close registrations, Reopen, Cancel (`confirm()`), Delete (`confirm()` + cascade), copyable `/event/<slug>` URL.
-- **Public Registration & Confirmation:** `DRAFT` events return 404; displays remaining capacity/tickets, closed/sold-out/cancelled states, client + server validation, atomic seat reservation transaction, duplicate email protection, confirmation page (`/event/<slug>/done/[regId]`), and Gmail SMTP confirmation email.
+- **Public Registration & Confirmation:** `DRAFT` events return 404; displays remaining capacity/tickets, closed/sold-out/cancelled states, client + server validation, atomic seat reservation transaction, duplicate email protection, confirmation page (`/event/<slug>/done/[regId]`) with a **downloadable QR code ticket**, and Gmail SMTP confirmation email.
 - **Event Management Dashboard:** Live seat/category counters, GET search (`q`) + ticket + date-range filters, participant detail page showing all custom responses, and CSV export protected against formula injection (`'`).
 - **UI/UX:** Responsive layouts (mobile, tablet, desktop), `isPending` submit states, empty states, `loading.tsx` skeletons, and `app/error.tsx` boundary.
 
 ### Skipped (Bonus Items)
 - Platform Admin Panel (Module 10)
-- Downloadable QR code ticket
-- Drag-and-drop reordering (Up/Down buttons implemented)
 - Registrations-over-time chart
 - File-upload form field, multiple gallery images, promotional video link
 - Automated test suite
-
-### Known Issues & Trade-offs
-- **Unsigned Cloudinary Upload:** Media uploads go directly from browser to Cloudinary using an unsigned upload preset (no server signature endpoint). The server still restricts saved image URLs to `https://res.cloudinary.com/<NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME>/`.
-- **No Rate Limiting:** Public registration (`actions/register.ts`) and auth endpoints do not implement IP-based rate limiting.
-- **No Password Reset / Email Verification:** Organizations can register and log in immediately without email verification or forgot-password flows.
 
 ---
 
 ## Assumptions
 
 1. **Free registrations only:** No payment integration is included, per assignment instructions.
-2. **Phone formats:** Public participant registration requires a 10-digit Indian mobile number matching `^[6-9][0-9]{9}$`; organization signup and event contact phone fields accept general phone formats (`7–20` characters of digits, spaces, `+`, `-`, `()`).
+2. **Phone formats:** Public participant registration requires a 10-digit numeric mobile number matching `^[0-9]{10}$`; organization signup and event contact phone fields accept general phone formats (`7–20` characters of digits, spaces, `+`, `-`, `()`).
 3. **Timezone handling:** `datetime-local` inputs are converted to UTC ISO strings in the browser before submission, stored as UTC in PostgreSQL, and formatted for display in `Asia/Kolkata` (`IST`).
 4. **Category quantities vs. event capacity:** Individual ticket category quantities may sum to more than overall `Event.capacity` (allowing flexible ticket pools), while the registration transaction enforces **both** `registeredCount < capacity` and `soldCount < quantity`.
 5. **Publishing prerequisite:** An event must have at least one ticket category configured before it can transition from `DRAFT` to `PUBLISHED`.

@@ -153,7 +153,7 @@ export const registrationSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9][0-9]{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+    .regex(/^[0-9]{10}$/, 'Enter a valid 10-digit mobile number'),
   answers: z
     .record(z.string(), z.union([z.string(), z.array(z.string())]))
     .default({}),

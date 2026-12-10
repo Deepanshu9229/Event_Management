@@ -142,14 +142,16 @@ export function RegistrationForm({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="reg-phone">Phone (10-digit Indian mobile) *</Label>
+              <Label htmlFor="reg-phone">Phone (10-digit number) *</Label>
               <Input
                 id="reg-phone"
                 name="phone"
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 required={!preview}
-                pattern="[6-9][0-9]{9}"
-                title="Enter a valid 10-digit Indian mobile number starting with 6-9"
+                pattern="[0-9]{10}"
+                title="Enter a valid 10-digit mobile number"
                 placeholder="9876543210"
               />
             </div>
@@ -259,10 +261,12 @@ export function RegistrationForm({
                   name={fieldName}
                   type={htmlType}
                   required={req}
-                  pattern={field.type === 'phone' ? '[6-9][0-9]{9}' : undefined}
+                  pattern={field.type === 'phone' ? '[0-9]{10}' : undefined}
+                  inputMode={field.type === 'phone' ? 'numeric' : undefined}
+                  maxLength={field.type === 'phone' ? 10 : undefined}
                   title={
                     field.type === 'phone'
-                      ? 'Enter a valid 10-digit Indian mobile number starting with 6-9'
+                      ? 'Enter a valid 10-digit mobile number'
                       : undefined
                   }
                 />

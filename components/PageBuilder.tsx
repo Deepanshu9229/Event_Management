@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
+import { GripVerticalIcon } from 'lucide-react';
 import { savePage } from '@/actions/events';
 import type { PageData } from '@/lib/schemas';
 import { moveItem } from '@/lib/utils';
@@ -46,6 +47,9 @@ export function PageBuilder({
   const [page, setPage] = useState<PageData>(initialPage);
   const [highlightsText, setHighlightsText] = useState(() => initialPage.highlights.join('\n'));
   const [newSectionType, setNewSectionType] = useState<SectionType>('schedule');
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const [dragReadyId, setDragReadyId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -295,9 +299,55 @@ export function PageBuilder({
               </p>
             ) : (
               page.sections.map((section, idx) => (
-                <div key={section.id} className="space-y-3 rounded-lg border p-3">
+                <div
+                  key={section.id}
+                  draggable={dragReadyId === section.id}
+                  onDragStart={(e) => {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(idx));
+                    setDragIdx(idx);
+                  }}
+                  onDragOver={(e) => {
+                    if (dragIdx === null) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (overIdx !== idx) setOverIdx(idx);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragIdx !== null && dragIdx !== idx) {
+                      updateField('sections', moveItem(page.sections, dragIdx, idx));
+                    }
+                    setDragIdx(null);
+                    setOverIdx(null);
+                    setDragReadyId(null);
+                  }}
+                  onDragEnd={() => {
+                    setDragIdx(null);
+                    setOverIdx(null);
+                    setDragReadyId(null);
+                  }}
+                  className={`space-y-3 rounded-lg border p-3 transition-colors ${
+                    overIdx === idx && dragIdx !== idx ? 'border-primary ring-2 ring-primary/30' : ''
+                  } ${dragIdx === idx ? 'opacity-60' : ''}`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="secondary">{section.type}</Badge>
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        title="Drag to reorder section"
+                        aria-label={`Drag ${section.title} section`}
+                        onMouseEnter={() => setDragReadyId(section.id)}
+                        onMouseLeave={() => {
+                          if (dragIdx === null) setDragReadyId(null);
+                        }}
+                        className="cursor-grab rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                      >
+                        <GripVerticalIcon className="size-4" />
+                      </span>
+                      <Badge variant="secondary">{section.type}</Badge>
+                    </div>
                     <div className="flex items-center gap-1">
                       <Button
                         type="button"

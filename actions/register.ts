@@ -46,8 +46,8 @@ function validateAnswers(
     if (field.type === 'email' && !EMAIL_CHECK.safeParse(val).success) {
       return { error: `${field.label} must be a valid email address`, answers: null };
     }
-    if (field.type === 'phone' && !/^[6-9][0-9]{9}$/.test(val)) {
-      return { error: `${field.label} must be a 10-digit Indian mobile number`, answers: null };
+    if (field.type === 'phone' && !/^[0-9]{10}$/.test(val)) {
+      return { error: `${field.label} must be a 10-digit mobile number`, answers: null };
     }
     if (field.type === 'number' && !Number.isFinite(Number(val))) {
       return { error: `${field.label} must be a valid number`, answers: null };

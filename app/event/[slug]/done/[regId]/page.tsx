@@ -1,5 +1,8 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { DownloadIcon } from 'lucide-react';
+import QRCode from 'qrcode';
 import { prisma } from '@/lib/db';
 import { formatIstDateTime } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +40,16 @@ export default async function RegistrationDonePage({
   if (!registration || registration.event.status === 'DRAFT') {
     notFound();
   }
+
+  const qrDataUrl = await QRCode.toDataURL(
+    JSON.stringify({
+      id: registration.id,
+      event: registration.event.slug,
+      name: registration.fullName,
+      ticket: registration.ticketCategory.name,
+    }),
+    { width: 240, margin: 2 },
+  );
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
@@ -87,6 +100,25 @@ export default async function RegistrationDonePage({
               <dd className="text-right font-medium">{registration.event.location}</dd>
             </div>
           </dl>
+
+          <div className="flex flex-col items-center gap-3 rounded-lg border bg-muted/20 p-4 text-center">
+            <Image
+              src={qrDataUrl}
+              alt={`QR ticket for ${registration.id}`}
+              width={180}
+              height={180}
+              unoptimized
+              className="rounded-md border bg-white p-1.5"
+            />
+            <a
+              href={qrDataUrl}
+              download={`ticket-${registration.id}.png`}
+              className={buttonVariants({ size: 'sm' })}
+            >
+              <DownloadIcon className="size-4" />
+              Download QR ticket
+            </a>
+          </div>
 
           <Link
             href={`/event/${registration.event.slug}`}

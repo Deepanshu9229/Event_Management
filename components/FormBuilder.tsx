@@ -44,7 +44,7 @@ const CHOICE_TYPES = new Set<FieldType>(['select', 'radio', 'checkbox']);
 const LOCKED_FIELDS = [
   { label: 'Full name', type: 'Short text' },
   { label: 'Email', type: 'Email' },
-  { label: 'Phone', type: 'Phone (10-digit Indian mobile)' },
+  { label: 'Phone', type: 'Phone (10-digit number)' },
 ];
 
 function toFormFields(rows: FormFieldRow[]): FormField[] {
